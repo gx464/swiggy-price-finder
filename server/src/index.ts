@@ -5,8 +5,13 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import crypto from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 declare module 'express-session' {
   interface SessionData {
@@ -479,15 +484,19 @@ app.use(
     res.status(500).json({ error: err.message || 'Unexpected server error' })
 );
 
-// Serve static files from client/dist in production
-app.use(express.static('client/dist'));
+// Serve static files from client/dist
+const clientPath = path.join(__dirname, '../../client/dist');
+app.use(express.static(clientPath));
 
 // Serve index.html for all non-API routes
 app.get('*', (req, res) => {
   if (!req.path.startsWith('/api')) {
-    res.sendFile('index.html', { root: 'client/dist' });
+    res.sendFile(path.join(clientPath, 'index.html'));
   }
 });
 
 // Start server
-app.listen(PORT, '0.0.0.0', () => console.info(`[server] API listening on http://0.0.0.0:${PORT}`));
+app.listen(PORT, '0.0.0.0', () => {
+  console.info(`[server] API listening on http://0.0.0.0:${PORT}`);
+  console.info(`[server] Serving static files from: ${clientPath}`);
+});
