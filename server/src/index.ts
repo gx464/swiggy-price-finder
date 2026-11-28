@@ -479,5 +479,15 @@ app.use(
     res.status(500).json({ error: err.message || 'Unexpected server error' })
 );
 
+// Serve static files from client/dist in production
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static('client/dist'));
+  app.get('*', (req, res) => {
+    if (!req.path.startsWith('/api')) {
+      res.sendFile('index.html', { root: 'client/dist' });
+    }
+  });
+}
+
 // Start server
 app.listen(PORT, () => console.info(`[server] API listening on http://localhost:${PORT}`));
