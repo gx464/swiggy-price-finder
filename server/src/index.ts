@@ -41,6 +41,7 @@ const DEFAULT_PAGE_SIZE = 20; // Increased from 8 to fetch more items per reques
 const app = express();
 
 // Trust Railway's proxy (fixes rate limiting and X-Forwarded-For header)
+// IMPORTANT: Must be set before rate limiter middleware
 app.set('trust proxy', 1);
 
 app.use(
