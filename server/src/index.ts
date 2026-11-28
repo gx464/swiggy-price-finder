@@ -40,6 +40,9 @@ const DEFAULT_PAGE_SIZE = 20; // Increased from 8 to fetch more items per reques
 
 const app = express();
 
+// Trust Railway's proxy (fixes rate limiting and X-Forwarded-For header)
+app.set('trust proxy', 1);
+
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -48,7 +51,7 @@ app.use(
 
 app.use(
   cors({
-    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+    origin: process.env.CLIENT_ORIGIN || (process.env.NODE_ENV === 'production' ? true : 'http://localhost:5173'),
     credentials: true,
   })
 );
@@ -294,7 +297,9 @@ app.get('/api/auth/callback', async (req, res) => {
     delete req.session.oauth;
     await new Promise<void>((ok, no) => req.session.save(e => (e ? no(e) : ok())));
 
-    res.redirect(process.env.CLIENT_ORIGIN || 'http://localhost:5173');
+    // In production (Railway), redirect to root. In dev, redirect to client dev server.
+    const redirectTo = process.env.CLIENT_ORIGIN || (process.env.NODE_ENV === 'production' ? '/' : 'http://localhost:5173');
+    res.redirect(redirectTo);
   } catch (e: unknown) {
     const message = e instanceof Error ? e.message : String(e);
     res.status(400).send(`Swiggy sign-in failed: ${message}`);
