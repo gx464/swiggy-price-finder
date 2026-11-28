@@ -539,7 +539,21 @@ if (!existsSync(clientPath)) {
   console.info(`[server] ✓ Client build found at ${clientPath}`);
 }
 
-app.use(express.static(clientPath));
+// Enable aggressive caching for static assets
+app.use(express.static(clientPath, {
+  maxAge: '1y', // Cache for 1 year
+  etag: true,
+  lastModified: true,
+  setHeaders: (res, filePath) => {
+    // Don't cache HTML files (they change)
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    } else {
+      // Cache CSS, JS, images aggressively
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    }
+  }
+}));
 
 // Serve index.html for all non-API routes
 app.get('*', (req, res) => {

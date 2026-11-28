@@ -367,7 +367,20 @@ export default function App() {
   }
 
   const restaurantName = (r: AnyObj) => r.name || r.restaurantName || 'Restaurant';
-  const image = (x: AnyObj) => x.imageUrl || x.image || '';
+  
+  // Optimize Swiggy images for mobile - add size parameters
+  const image = (x: AnyObj) => {
+    const url = x.imageUrl || x.image || '';
+    if (!url) return '';
+    
+    // If it's a Swiggy CDN image, add resize parameters for faster loading
+    if (url.includes('swiggy.com') || url.includes('cloudinary.com')) {
+      // Add width parameter for mobile optimization (reduces file size)
+      const separator = url.includes('?') ? '&' : '?';
+      return `${url}${separator}w_300&q_auto&f_auto`;
+    }
+    return url;
+  };
 
   return (
     <main className="shell">
@@ -448,7 +461,14 @@ export default function App() {
               </button>
 
               <section className="restaurant-head">
-                {image(restaurant) && <img src={image(restaurant)} alt="" />}
+                {image(restaurant) && (
+                  <img 
+                    src={image(restaurant)} 
+                    alt="" 
+                    loading="eager"
+                    decoding="async"
+                  />
+                )}
                 <div>
                   <h1>{restaurantName(restaurant)}</h1>
                   <p>{restaurant.cuisines?.join(' · ') || restaurant.cuisine || ''}</p>
@@ -613,6 +633,7 @@ export default function App() {
                           src={image(item)}
                           alt={item.name || 'Food item'}
                           loading="lazy"
+                          decoding="async"
                         />
                       ) : (
                         <div className="dish-placeholder">
@@ -763,7 +784,12 @@ export default function App() {
                       onClick={() => openRestaurant(r)}
                     >
                       {image(r) ? (
-                        <img src={image(r)} alt="" />
+                        <img 
+                          src={image(r)} 
+                          alt="" 
+                          loading="lazy"
+                          decoding="async"
+                        />
                       ) : (
                         <div className="restaurant-placeholder">
                           <Utensils />
