@@ -34,9 +34,13 @@ declare module 'express-session' {
 const PORT = Number(process.env.PORT ?? 4000);
 const BASE_URL = 'https://mcp.swiggy.com';
 const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
-const MAX_MENU_PAGES = 10; // Reduced from 50 for faster loading
+const MAX_MENU_PAGES = 5; // Reduced from 10 to avoid rate limits
 const TOKEN_REFRESH_BUFFER_MS = 60_000; // refresh 1 min before expiry
-const DEFAULT_PAGE_SIZE = 20; // Increased from 8 to fetch more items per request
+const DEFAULT_PAGE_SIZE = 10; // Reduced from 20 to avoid rate limits
+const REQUEST_DELAY_MS = 500; // Wait 500ms between MCP requests
+
+// Helper to delay between requests
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 const app = express();
 
@@ -197,6 +201,9 @@ async function mcp(req: express.Request, tool: string, args: any) {
       }
       if (error.message.includes('401') || error.message.includes('unauthorized')) {
         throw new Error('Swiggy session expired. Please sign in again.');
+      }
+      if (error.message.includes('429') || error.message.includes('Too Many Requests')) {
+        throw new Error('Rate limit exceeded. Please wait a few seconds and try again.');
       }
     }
     
@@ -471,6 +478,9 @@ app.get('/api/restaurants/:id/menu', requireAuth, async (req, res) => {
       }),
     ]);
 
+    // Add delay to avoid rate limiting
+    await delay(REQUEST_DELAY_MS);
+
     console.log('\n=== Swiggy Coupons API Response ===');
     console.log(JSON.stringify(coupons, null, 2));
     console.log('=====================================\n');
@@ -489,7 +499,10 @@ app.get('/api/restaurants/:id/menu', requireAuth, async (req, res) => {
     let page = 2;
 
     // Fetch remaining pages (if any) - but stop at MAX_MENU_PAGES
+    // Add delay between each page to avoid rate limiting
     while (hasMore && page <= MAX_MENU_PAGES) {
+      await delay(REQUEST_DELAY_MS); // Wait before each request
+      
       const data = await mcp(req, 'get_restaurant_menu', {
         restaurantId: req.params.id,
         addressId: req.session.addressId,
