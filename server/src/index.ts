@@ -140,6 +140,8 @@ async function mcp(req: express.Request, tool: string, args: any) {
     requestInit: {
       headers: {
         Authorization: `Bearer ${req.session.tokens.access_token}`,
+        'Content-Type': 'application/json',
+        'User-Agent': 'swiggy-price-finder/1.0.0',
       },
     },
   });
@@ -185,6 +187,20 @@ async function mcp(req: express.Request, tool: string, args: any) {
     }
 
     return payload?.data ?? payload;
+  } catch (error: unknown) {
+    console.error('[MCP] Error:', error);
+    
+    // Provide more specific error messages
+    if (error instanceof Error) {
+      if (error.message.includes('fetch')) {
+        throw new Error('Unable to connect to Swiggy MCP server. Check your internet connection.');
+      }
+      if (error.message.includes('401') || error.message.includes('unauthorized')) {
+        throw new Error('Swiggy session expired. Please sign in again.');
+      }
+    }
+    
+    throw error;
   } finally {
     await client.close().catch(() => {});
   }
