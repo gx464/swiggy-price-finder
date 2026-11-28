@@ -9,7 +9,7 @@
     "dev": "concurrently -k \"npm:dev -w server\" \"npm:dev -w client\"",
     "build": "npm run build -w server && npm run build -w client",
     "start": "node server/dist/index.js",
-    "vercel-build": "npm run build"
+    "vercel-build": "npm run build -w client"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
