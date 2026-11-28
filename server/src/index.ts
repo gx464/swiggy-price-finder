@@ -223,7 +223,9 @@ app.get('/api/auth/status', (req, res) =>
  */
 app.get('/api/auth/login', async (req, res) => {
   try {
-    const redirectUri = `${process.env.PUBLIC_BASE_URL || `http://localhost:${PORT}`}/api/auth/callback`;
+    // TRICK: Always use localhost in OAuth callback so Swiggy accepts it
+    // Railway will handle the actual routing
+    const redirectUri = `http://localhost:8080/api/auth/callback`;
     const verifier = random(48);
     const challenge = b64(crypto.createHash('sha256').update(verifier).digest());
     const state = random(24);
