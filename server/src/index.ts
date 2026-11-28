@@ -297,9 +297,8 @@ app.get('/api/auth/callback', async (req, res) => {
     delete req.session.oauth;
     await new Promise<void>((ok, no) => req.session.save(e => (e ? no(e) : ok())));
 
-    // In production (Railway), redirect to root. In dev, redirect to client dev server.
-    const redirectTo = process.env.CLIENT_ORIGIN || (process.env.NODE_ENV === 'production' ? '/' : 'http://localhost:5173');
-    res.redirect(redirectTo);
+    // Always redirect to root path (works for both Railway and localhost:8080)
+    res.redirect('/');
   } catch (e: unknown) {
     const message = e instanceof Error ? e.message : String(e);
     res.status(400).send(`Swiggy sign-in failed: ${message}`);
