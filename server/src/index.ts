@@ -480,14 +480,14 @@ app.use(
 );
 
 // Serve static files from client/dist in production
-if (process.env.NODE_ENV === 'production') {
-  app.use(express.static('client/dist'));
-  app.get('*', (req, res) => {
-    if (!req.path.startsWith('/api')) {
-      res.sendFile('index.html', { root: 'client/dist' });
-    }
-  });
-}
+app.use(express.static('client/dist'));
+
+// Serve index.html for all non-API routes
+app.get('*', (req, res) => {
+  if (!req.path.startsWith('/api')) {
+    res.sendFile('index.html', { root: 'client/dist' });
+  }
+});
 
 // Start server
-app.listen(PORT, () => console.info(`[server] API listening on http://localhost:${PORT}`));
+app.listen(PORT, '0.0.0.0', () => console.info(`[server] API listening on http://0.0.0.0:${PORT}`));
