@@ -486,6 +486,17 @@ app.use(
 
 // Serve static files from client/dist
 const clientPath = path.join(__dirname, '../../client/dist');
+
+// Check if client build exists
+import { existsSync } from 'node:fs';
+if (!existsSync(clientPath)) {
+  console.error(`[server] ERROR: Client build not found at ${clientPath}`);
+  console.error(`[server] Current directory: ${__dirname}`);
+  console.error(`[server] Make sure "npm run build" built the client!`);
+} else {
+  console.info(`[server] ✓ Client build found at ${clientPath}`);
+}
+
 app.use(express.static(clientPath));
 
 // Serve index.html for all non-API routes
