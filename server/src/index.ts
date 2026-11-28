@@ -297,10 +297,25 @@ app.get('/api/auth/callback', async (req, res) => {
     delete req.session.oauth;
     await new Promise<void>((ok, no) => req.session.save(e => (e ? no(e) : ok())));
 
-    // Always redirect to root path (works for both Railway and localhost:8080)
-    res.redirect('/');
+    console.info('[server] ✓ Login successful, redirecting to homepage');
+    
+    // Send HTML with meta redirect as fallback
+    res.send(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta http-equiv="refresh" content="0;url=/" />
+          <title>Redirecting...</title>
+        </head>
+        <body>
+          <p>Login successful! Redirecting...</p>
+          <script>window.location.href = '/';</script>
+        </body>
+      </html>
+    `);
   } catch (e: unknown) {
     const message = e instanceof Error ? e.message : String(e);
+    console.error('[server] Login failed:', message);
     res.status(400).send(`Swiggy sign-in failed: ${message}`);
   }
 });
