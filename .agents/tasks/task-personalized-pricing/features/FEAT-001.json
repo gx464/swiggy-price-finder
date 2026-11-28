@@ -1,0 +1,27 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Add server-side API response logging to identify actual pricing field names. The investigation report hypothesizes fields like offerPrice, effectivePrice, userPrice, appliedPrice may contain the yellow offer price shown in the Swiggy app, but the actual field names need to be discovered by logging real API responses. This is a prerequisite for FEAT-002.",
+  "status": "completed",
+  "steps": [
+    "1. In server/src/index.ts, locate the GET /api/restaurants/:id/menu endpoint (around line 290-320)",
+    "2. Inside the while loop that fetches menu pages, add console.log immediately after the mcp() call to log: (a) listed.tools array from the mcp client to see all available tool names, (b) a sample menu item from data.categories[0].items[0] with full JSON structure on the first page only",
+    "3. Format the log output as JSON.stringify(data, null, 2) for readability",
+    "4. Add a comment above the logging explaining: 'Debug logging to identify actual API field names for offer/original prices'",
+    "5. Ensure logging only occurs on page 1 to avoid console spam when loading 50 pages"
+  ],
+  "acceptance_criteria": [
+    "When /api/restaurants/:id/menu is called, the server console shows: (1) 'Available MCP tools: [tool names]' and (2) 'Sample menu item (first category, first item):' followed by full JSON structure",
+    "The logged JSON clearly shows all price-related fields (price, finalPrice, sellingPrice, and any offer/discount fields)",
+    "Logging only happens once per restaurant menu load (page 1 only)"
+  ],
+  "verification": [
+    "Run 'npm run dev' from workspace root",
+    "Open http://localhost:5173, sign in, select address, open any restaurant",
+    "Check the terminal/PowerShell console where 'npm run dev' is running",
+    "Confirm you see 'Available MCP tools: [...]' and 'Sample menu item' with full JSON",
+    "Open a second restaurant and confirm logging happens again (new menu load)"
+  ],
+  "blocked_reason": null,
+  "findings": "Added debug logging to server/src/index.ts in GET /api/restaurants/:id/menu endpoint. Logging triggers on page 1 only to show sample menu item with full JSON structure including all price-related fields. Build verified successfully with 'npm run build'."
+}

@@ -1,0 +1,7 @@
+{
+  "task_id": "task-personalized-pricing",
+  "task_description": "Add personalized pricing display to show discounted offer prices (yellow ₹89) with crossed-out original prices (gray ₹199), discount badges, and filter modes for discounted/non-discounted items",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}

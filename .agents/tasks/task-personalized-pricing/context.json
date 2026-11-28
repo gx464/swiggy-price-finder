@@ -1,0 +1,24 @@
+{
+  "project_type": "npm workspaces monorepo with Express/TypeScript backend + React/Vite/TypeScript frontend",
+  "language": "TypeScript",
+  "build_system": "npm workspaces with TypeScript compiler (tsc) for server and Vite for client. Server uses tsx for dev mode, client uses Vite dev server",
+  "test_framework": "No test framework configured in package.json. Manual testing by running dev servers and verifying in browser.",
+  "build_command": "npm run build (runs 'npm run build -w server && npm run build -w client')",
+  "test_command": "No automated tests. Verification is manual: npm run dev, then test in browser at http://localhost:5173",
+  "verification_instructions": "1. Run 'npm run dev' from workspace root to start both servers (backend on :4000, frontend on :5173). 2. Open http://localhost:5173 in browser. 3. Sign in with Swiggy OAuth. 4. Select a saved address. 5. Search and open a restaurant. 6. Verify pricing display changes: offer prices in orange (#fc8019), crossed-out original prices, discount badges, filter buttons work correctly. 7. Verify cart calculations use offer prices. 8. Check browser console for server-side API response logs showing field names.",
+  "snapshot_or_generated_files": "Server builds to server/dist/, client builds to client/dist/. These are gitignored and not checked in. No snapshot files.",
+  "environment_constraints": "Windows environment with PowerShell. Swiggy OAuth requires allowlisted redirect URI (http://localhost:4000/api/auth/callback). Swiggy MCP API requires authenticated user with addressId. The MCP API schema for pricing fields is not fully documented per README constraint 3.",
+  "contribution_requirements": "No CONTRIBUTING.md or AGENTS.md found. General best practices apply: maintain TypeScript strict mode, preserve existing OAuth/MCP logic, do not modify package.json dependencies, keep all existing features intact.",
+  "key_patterns": "- Server: MCP client usage in mcp() function with token refresh, flattenCategories() for menu flattening. - Client: Helper functions at top (inr(), itemKey(), pickArray(), price(), discountState()), React hooks with useState/useEffect/useMemo, axios for API calls with withCredentials, Tailwind + custom CSS. - Pricing: price() checks item.price/finalPrice/sellingPrice fallback chain (prioritizes 'price' first). discountState() checks explicit flags + originalPrice vs selling price comparison. - Cart: keyed by itemKey(), uses price() for calculations. - CSS: Custom classes with naming pattern (e.g., .dish-name, .price-row, .toggle), responsive breakpoints at 850px and 600px.",
+  "relevant_files": [
+    "server/src/index.ts (mcp() function, /api/restaurants/:id/menu endpoint, flattenCategories())",
+    "client/src/App.tsx (price(), discountState(), visible useMemo, cart logic, JSX for menu display)",
+    "client/src/style.css (all styling, .price-row, .dish-name, .segmented, .toggle)",
+    "README.md (constraint 3: compact menu schema does not document universal original-price/discount field)",
+    ".agents/swiggy-pricing-investigation.md (detailed analysis of price field names and recommendations)",
+    "package.json (workspace config, build scripts)",
+    "server/package.json (Express, MCP SDK, tsx for dev)",
+    "client/package.json (React, Vite, axios, lucide-react icons)"
+  ],
+  "directory_structure": "swiggy-price-finder/ (workspace root) contains server/ and client/ workspaces. server/src/index.ts is the Express API. client/src/App.tsx is the React entry component, client/src/style.css is global styles. Build outputs: server/dist/ and client/dist/ (gitignored). .agents/ contains investigation reports and task artifacts."
+}

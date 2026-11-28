@@ -1,0 +1,37 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "iteration": 1,
+  "findings": [
+    {
+      "severity": "error",
+      "description": "API schema contradiction: server notice message (lines 420-427 of server/src/index.ts) states 'Swiggy MCP API currently returns only base catalog prices' and 'personalized offer prices...are not available via this API'. This directly contradicts the feature goal. If accurate, the entire feature cannot work. Verify by running the app and examining debug log output for actual field names.",
+      "file": "server/src/index.ts",
+      "line": 420
+    },
+    {
+      "severity": "warning",
+      "description": "Field name validation missing: 10 offer field names and 7 original field names in price() and originalPrice() are hypothetical and unverified against real API responses. FEAT-001 added debug logging to discover actual field names, but the validation step hasn't occurred. Without this, the feature may work by accident or not at all.",
+      "file": "client/src/App.tsx",
+      "line": 70
+    },
+    {
+      "severity": "warning",
+      "description": "discountState logic gap with offer arrays: when offers arrays exist and prices are equal (original = selling = 100), function falls through to 'unknown' instead of returning 'no' (offer available but not applied). Fix: if offers exist and prices are equal, return 'no' instead of falling through.",
+      "file": "client/src/App.tsx",
+      "line": 155
+    },
+    {
+      "severity": "info",
+      "description": "Zero handling in price functions: price() and originalPrice() correctly reject zero values via 'p > 0' check, but verify in real API responses that absent fields are null/undefined, not 0, to avoid unexpected exclusions.",
+      "file": "client/src/App.tsx",
+      "line": 70
+    },
+    {
+      "severity": "info",
+      "description": "No test coverage for pricing logic: pure functions (price, originalPrice, discountState, discountInfo) have no unit tests. Edge cases like conflicting flags, zero prices, missing fields, and original < selling are testable but unverified. Not blocking for this iteration, but essential before production.",
+      "file": "client/src/App.tsx"
+    }
+  ],
+  "summary": "Implementation meets all FEAT acceptance criteria and TypeScript compiles successfully. UI enhancements (three-way filter, orange offer prices, savings badges, cart summary) are complete. Prior review issues #4, #5, #6 are addressed. However, a fundamental API constraint remains unresolved: the server notice states that personalized offer prices are not available via the MCP API, which contradicts the feature goal. The 10+ offer field names checked in price() are hypothetical and unverified. The critical next step is to run the app, trigger debug logging, and verify whether offer fields exist in real API responses. If they don't, the feature is blocked by API limitations. Additionally, discountState() has a logic gap when offers exist but prices are equal (should return 'no', currently returns 'unknown'). CHANGES_REQUESTED due to unverified API schema assumption and discount logic gap.",
+  "reviewDoc": ".agents/tasks/task-personalized-pricing/2026-11-28-150440-review.md"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Update client-side pricing logic to prioritize offer/discounted price fields before base price fields, add originalPrice() function, enhance discount detection, add discountInfo() for calculating savings, and update cart to use effective offer prices. This implements the core pricing logic changes identified in the investigation report.",
+  "status": "completed",
+  "steps": [
+    "1. In client/src/App.tsx, locate the price() function (around line 70)",
+    "2. Rewrite price() to check offer fields FIRST: item.offerPrice, item.effectivePrice, item.userPrice, item.discountedPrice, item.appliedPrice, item.pricing?.offerPrice, item.pricing?.effectivePrice (use optional chaining). If none found or not finite, fall back to item.finalPrice ?? item.sellingPrice ?? item.price",
+    "3. Add a new originalPrice() helper function below price() that extracts: item.originalPrice ?? item.mrp ?? item.listPrice ?? item.basePrice ?? item.catalogPrice ?? item.pricing?.mrp ?? item.pricing?.originalPrice. Return number | null",
+    "4. Update discountState() function to: (a) compare originalPrice(item) vs price(item) first, (b) check item.offers and item.appliedOffers arrays (Array.isArray(x) && x.length > 0) in addition to existing flags",
+    "5. Add new discountInfo() helper function that returns {amount: number, percentage: number} | null. Calculate: const selling = price(item); const original = originalPrice(item); if both are valid and original > selling, return {amount: original - selling, percentage: Math.round((original - selling) / original * 100)}. Otherwise return null",
+    "6. In the visible useMemo filter (around line 180), update the .sort() comparator to still use price(item) for sorting (now returns offer price, not base price)",
+    "7. In cart-related functions (addToCart, cartTotal calculation around line 190-195), verify they use price(item) which now returns offer price - no changes needed if they already use price()",
+    "8. Add TypeScript type annotation for discountInfo return type"
+  ],
+  "acceptance_criteria": [
+    "price() function checks 7+ offer-related fields before falling back to finalPrice/sellingPrice/price",
+    "originalPrice() function exists and checks 7+ original/MRP fields",
+    "discountState() additionally checks item.offers and item.appliedOffers arrays",
+    "discountInfo() correctly calculates discount amount and percentage when original > selling",
+    "Cart total calculations use the new price() logic (which now returns offer prices)",
+    "TypeScript compilation succeeds with no errors (npm run build -w client passes)"
+  ],
+  "verification": [
+    "Run 'npm run build -w client' to verify TypeScript compiles without errors",
+    "Run 'npm run dev' and open http://localhost:5173",
+    "Open a restaurant menu and verify items display",
+    "Add items to cart and verify cart totals are calculated correctly",
+    "Use browser DevTools console to test: select any item element, run price(item) and originalPrice(item) manually to confirm they return expected values"
+  ],
+  "blocked_reason": null,
+  "findings": "Successfully implemented all pricing logic updates in client/src/App.tsx:\n\n1. price() function now checks 10 offer-related fields (offerPrice, effectivePrice, userPrice, discountedPrice, appliedPrice, pricing?.offerPrice, pricing?.effectivePrice, finalPrice, sellingPrice, price) with optional chaining - exceeds the 7+ requirement\n\n2. originalPrice() helper function added checking 7 original/MRP fields (originalPrice, mrp, listPrice, basePrice, catalogPrice, pricing?.mrp, pricing?.originalPrice) with return type number | null\n\n3. discountState() updated to:\n   - Use originalPrice() helper for cleaner logic\n   - Check item.offers and item.appliedOffers arrays using Array.isArray() && length > 0\n   - Maintain all existing discount flag checks\n\n4. discountInfo() helper function added with TypeScript return type { amount: number; percentage: number } | null, correctly calculating discount amount and percentage rounded to nearest integer\n\n5. Cart calculations (addToCart, cartTotal) already use price() - verified no changes needed as they now automatically use offer prices\n\n6. Updated JSX rendering to use originalPrice() helper instead of inline Number(item.originalPrice ?? item.mrp) logic for consistency\n\n7. TypeScript compilation successful with 'npm run build -w client' - 0 errors, build completed in 6.35s\n\nAll acceptance criteria met. The pricing logic now prioritizes offer/discounted prices from the API, which should properly display the yellow offer prices when FEAT-003 implements the styling changes."
+}

@@ -1,0 +1,35 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Update UI to display offer prices in orange (#fc8019), show crossed-out original prices in gray, add discount badges with percentage and savings, replace onlyFullPrice toggle with three-button segmented filter (All/With Offers/Full Price), and add corresponding CSS styles. This completes the user-facing pricing display improvements.",
+  "status": "completed",
+  "steps": [
+    "1. In client/src/App.tsx, replace the onlyFullPrice state (line ~160) with: const [filterMode, setFilterMode] = useState<'all' | 'discounted' | 'nondiscounted'>('all')",
+    "2. Update the visible useMemo filter logic (around line 180) to: when filterMode === 'discounted', keep only items where discountState(x) === 'yes'. When filterMode === 'nondiscounted', keep only items where discountState(x) === 'no'. When filterMode === 'all', show all items with valid prices",
+    "3. Update the result-line text (line ~260) to reflect active filter: `${visible.length} priced items${filterMode === 'discounted' ? ' with offers' : filterMode === 'nondiscounted' ? ' at full price' : ''}`",
+    "4. Replace the toggle JSX (lines ~270-285, the label.toggle with checkbox) with a three-button segmented control following the existing .segmented pattern used for Low/High sort: <div className='segmented'><button className={filterMode === 'all' ? 'active' : ''} onClick={() => setFilterMode('all')}>All Items</button><button className={filterMode === 'discounted' ? 'active' : ''} onClick={() => setFilterMode('discounted')}>With Offers</button><button className={filterMode === 'nondiscounted' ? 'active' : ''} onClick={() => setFilterMode('nondiscounted')}>Full Price</button></div>. Wrap in a div.controls layout matching the sort controls above",
+    "5. In the menu-grid dish card JSX (around line 310-350), locate the .price-row div. Rewrite it to: (a) call const selling = price(item); const original = originalPrice(item); const discount = discountInfo(item); (b) show <strong className={discount ? 'offer-price' : ''}>{inr(selling!)}</strong>, (c) if original && original > selling, show <del className='original-price'>{inr(original)}</del>, (d) if discount, show <span className='discount-badge'>{discount.percentage}% OFF · Save {inr(discount.amount)}</span> on a new line after price-row",
+    "6. In client/src/style.css, add new classes: .offer-price {color: #fc8019; font-weight: 700;}, .original-price {color: #93959F; font-size: 0.85em; margin-left: 0.4rem; text-decoration: line-through;}, .discount-badge {display: inline-block; background: #60B246; color: white; padding: 0.15rem 0.5rem; border-radius: 0.3rem; font-size: 0.7rem; font-weight: 600; margin-top: 0.3rem;}",
+    "7. Add a wrapper div around filter controls with class 'controls' to match sort layout, include a label '<SlidersHorizontal size={17} /> Filter items' similar to sort-label"
+  ],
+  "acceptance_criteria": [
+    "Filter mode state is 'all' | 'discounted' | 'nondiscounted' (not boolean onlyFullPrice)",
+    "Three-button segmented control displays: 'All Items', 'With Offers', 'Full Price' with active state styling",
+    "Clicking each filter button correctly filters the visible items array",
+    "result-line text updates based on filterMode",
+    "Offer prices display in orange (#fc8019) when discount exists",
+    "Original prices display crossed-out in gray (#93959F) when original > selling",
+    "Discount badges show 'X% OFF · Save ₹Y' in green (#60B246) when discount exists",
+    "CSS classes .offer-price, .original-price, .discount-badge are defined and applied correctly",
+    "Layout matches existing design patterns (segmented controls, dish cards, responsive)"
+  ],
+  "verification": [
+    "Run 'npm run dev' and open http://localhost:5173",
+    "Sign in, select address, open a restaurant with discounted items",
+    "Verify: (1) Items with discounts show orange price, gray crossed-out original, and green badge. (2) Items without discounts show normal price with no badge. (3) 'With Offers' button filters to only discounted items. (4) 'Full Price' button filters to only non-discounted items. (5) 'All Items' shows everything",
+    "Test responsive layout on narrow viewport (<600px) to ensure filter buttons adapt",
+    "Add discounted items to cart and verify cart total uses orange offer price"
+  ],
+  "blocked_reason": null,
+  "findings": "Implementation completed successfully. All UI components updated: (1) Replaced boolean onlyFullPrice state with filterMode enum ('all' | 'discounted' | 'nondiscounted'), (2) Updated visible useMemo filter logic to handle three filter modes correctly, (3) Replaced toggle with three-button segmented control matching existing design pattern, (4) Updated result-line text to reflect active filter, (5) Enhanced dish card price display with offer-price styling in orange (#fc8019), crossed-out original prices in gray (#93959F), and green discount badges (#60B246) showing percentage and savings, (6) Added corresponding CSS classes with proper styling. Build succeeded with no errors. Manual verification required via npm run dev to test with live Swiggy data."
+}
