@@ -223,9 +223,13 @@ app.get('/api/auth/status', (req, res) =>
  */
 app.get('/api/auth/login', async (req, res) => {
   try {
-    // TRICK: Always use localhost in OAuth callback so Swiggy accepts it
-    // Railway will handle the actual routing
-    const redirectUri = `http://localhost:8080/api/auth/callback`;
+    // Use the actual host from the request (works for Codespaces, Railway, localhost)
+    const host = req.get('host') || `localhost:${PORT}`;
+    const protocol = req.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
+    const redirectUri = `${protocol}://${host}/api/auth/callback`;
+    
+    console.info(`[server] OAuth redirect URI: ${redirectUri}`);
+    
     const verifier = random(48);
     const challenge = b64(crypto.createHash('sha256').update(verifier).digest());
     const state = random(24);
